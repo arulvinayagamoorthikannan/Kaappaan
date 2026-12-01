@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="KAAPPAAN: Intelligent Disaster Assessment &amp; Emergency Response using satellite and NavIC-positioned UAV data — detection, georeferencing, damage analysis and explainable response plans on an open-source map.">
+  <meta name="theme-color" content="#080f1d">
+  <title>KAAPPAAN — Intelligent Disaster Assessment &amp; Emergency Response</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M16 2 28 6v10c0 8-5.1 13.7-12 17C10.9 29.7 4 24 4 16V6z' fill='%230d1728' stroke='%23f5b900' stroke-width='2'/%3E%3Cpath d='M14 10h4v4h4v4h-4v4h-4v-4h-4v-4h4z' fill='%23f5b900'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="stylesheet" href="/css/styles.css?v=kaappaan-command-centre-9">
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script type="module" src="/js/app.js?v=kaappaan-icons-1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="KAAPPAAN navigation">
+      <a class="brand" href="#overview" aria-label="KAAPPAAN dashboard">
+        <svg class="brand-icon" aria-hidden="true" focusable="false" viewBox="0 0 36 40"><path d="M18 2 32 7v11c0 9-5.9 15.4-14 19C9.9 33.4 4 27 4 18V7z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5"/><path d="M16 11h4v5h5v4h-5v5h-4v-5h-5v-4h5z" fill="currentColor"/></svg>
+        <span class="brand-copy"><strong>KAAPPAAN</strong><small>DISASTER INTELLIGENCE</small></span>
+      </a>
+      <button type="button" class="sidebar-collapse" id="sidebar-toggle" aria-label="Collapse sidebar" aria-expanded="true">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="primary-nav" aria-label="Primary">
+        <a class="nav-link is-active" href="#overview" data-title="Dashboard Overview" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg><span>Dashboard</span></a>
+        <a class="nav-link" href="#panel-video" data-tab="tab-video" data-title="Image Analysis"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h.01M20 15l-5-5L5 20"/></svg><span>Image Analysis</span></a>
+        <a class="nav-link" href="#disaster-map" data-title="Disaster Map"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>Disaster Map</span></a>
+        <a class="nav-link" href="#risk-assessment" data-title="Risk Assessment"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3zM12 9v5m0 3h.01"/></svg><span>Risk Assessment</span></a>
+        <a class="nav-link" href="#emergency-response" data-title="Emergency Response"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zM12 8v8m-4-4h8"/></svg><span>Emergency Response</span></a>
+        <a class="nav-link" href="#reports" data-title="Situation Reports"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8m-8 4h8"/></svg><span>Reports</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <p class="nav-caption">PREFERENCES</p>
+        <a class="nav-link" href="#settings" data-title="Display Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.9.3l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.6-1.1l-.2-.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.3-1.9l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1.1-1.6l.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.9-.3l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.6 1.1l.2.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .3 1.9l.1.2v3.4z"/></svg><span>Settings</span></a>
+        <div class="system-status"><span class="status-pulse"></span><span class="status-copy">SYSTEM STATUS<small>Operational</small></span></div>
+      </div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
+
+    <div class="workspace">
+      <header class="site-header">
+        <div class="topbar-main">
+          <button type="button" class="icon-button mobile-menu" id="mobile-nav-toggle" aria-label="Open navigation" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="page-heading"><p class="eyebrow">KAAPPAAN OPERATIONS CENTER</p><p class="page-title" id="current-page-title">Dashboard Overview</p></div>
+        </div>
+        <div class="topbar-tools">
+          <label class="search-box">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="dashboard-search" type="search" placeholder="Search missions or zones" aria-label="Search missions and zones">
+            <kbd>/</kbd>
+          </label>
+          <div class="notification-wrap">
+            <button type="button" class="icon-button notification-button" id="notifications-toggle" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-panel">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4"/></svg><span class="notification-count" id="notification-count">0</span>
+            </button>
+            <div class="notifications-panel" id="notifications-panel" hidden><strong>Mission alerts</strong><ul id="notification-list"><li>Loading mission status…</li></ul></div>
+          </div>
+          <div class="current-date"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span id="current-date"></span></div>
+          <div class="user-profile"><span class="avatar" aria-hidden="true">OP</span><span class="profile-copy">Operations<small>Mission control</small></span></div>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="run-demo" class="btn btn-primary">Run demo mission</button>
+          <label class="btn btn-secondary file-btn" for="mission-file">
+            Analyse mission JSON
+            <input type="file" id="mission-file" accept="application/json,.json" class="visually-hidden-input">
+          </label>
+          <a class="btn btn-link" href="/api/demo/mission" download>Sample input format</a>
+          <a class="btn btn-link" href="/api/demo/navic.nmea" download>Demo NavIC log</a>
+        </div>
+      </header>
+
+  <main id="main" tabindex="-1">
+    <section class="welcome" id="overview" aria-labelledby="welcome-heading">
+      <div><p class="eyebrow">LIVE SITUATION AWARENESS</p><h1 id="welcome-heading">Disaster Intelligence Overview</h1><p class="welcome-copy">Monitor affected areas, analyse disaster imagery and coordinate response.</p></div>
+      <div class="live-indicator"><span class="status-pulse"></span><span>LIVE MONITORING</span></div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">Loading the demo flood mission…</p>
+
+    <section aria-labelledby="mission-heading" class="mission-bar">
+      <h2 id="mission-heading" class="visually-hidden">Mission</h2>
+      <p><strong>Mission:</strong> <span id="mission-id">—</span> · <strong>Area:</strong> <span id="mission-area">—</span> · <strong>UAV positioning:</strong> <span id="mission-positioning">NavIC</span></p>
+    </section>
+
+    <section aria-labelledby="kpi-heading">
+      <h2 id="kpi-heading" class="visually-hidden">Key figures</h2>
+      <ul class="kpis" id="kpis"></ul>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="card map-card" id="disaster-map" aria-labelledby="map-heading">
+        <div class="card-head">
+          <h2 id="map-heading">Situation map <span class="badge badge-muted">OpenStreetMap · Leaflet</span></h2>
+          <fieldset class="layer-toggles" id="layer-toggles">
+            <legend class="visually-hidden">Map layers</legend>
+          </fieldset>
+        </div>
+        <div id="map" class="map" role="region" aria-label="Interactive situation map. All map information is also listed in the response plan and detection tables." aria-describedby="map-help"></div>
+        <p id="map-help" class="hint">Use the arrow keys to pan and + / − to zoom when the map is focused. Select “Show on map” on any recommendation to jump to it.</p>
+      </section>
+
+      <div class="dashboard-rail">
+        <section class="card risk-card" id="risk-assessment" aria-labelledby="risk-heading">
+          <div class="card-head"><div><p class="eyebrow">MISSION PRIORITIES</p><h2 id="risk-heading">Risk distribution</h2></div><span class="risk-total" id="risk-total">— zones</span></div>
+          <ul class="risk-distribution" id="risk-distribution" aria-label="Zones by risk level"><li class="empty-state">Loading risk data…</li></ul>
+          <div class="risk-legend"><span><i class="risk-dot critical"></i>Critical</span><span><i class="risk-dot high"></i>High</span><span><i class="risk-dot medium"></i>Medium</span><span><i class="risk-dot low"></i>Low</span></div>
+        </section>
+        <section class="card plan-card" id="emergency-response" aria-labelledby="plan-heading">
+          <div class="card-head"><div><p class="eyebrow">ACTION REQUIRED</p><h2 id="plan-heading">High-priority locations</h2></div><span class="live-indicator compact"><span class="status-pulse"></span>ACTIVE</span></div>
+          <p class="hint">Recommended response actions, ranked by risk.</p>
+          <ol id="recommendations" class="recommendations"></ol>
+        </section>
+      </div>
+    </div>
+
+    <section class="card activity-card" aria-labelledby="activity-heading">
+      <div class="card-head"><div><p class="eyebrow">MISSION HISTORY</p><h2 id="activity-heading">Recent analysis activity</h2></div><span class="risk-total">Current session</span></div>
+      <div class="table-wrap activity-table-wrap" tabindex="0" role="region" aria-label="Recent analysis activity">
+        <table class="activity-table">
+          <thead><tr><th scope="col">Analysis</th><th scope="col">Status</th><th scope="col">Detections</th><th scope="col">Risk level</th><th scope="col">Received</th></tr></thead>
+          <tbody id="activity-body"><tr><td colspan="5" class="empty-state">Loading mission activity…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="reports" aria-labelledby="sitrep-heading">
+      <h2 id="sitrep-heading">Situation report <span id="sitrep-source" class="badge badge-muted"></span></h2>
+      <p id="narrative" class="narrative"></p>
+      <h3>Area advisories</h3>
+      <ul id="advisories" class="advisories"></ul>
+      <h3>NavIC broadcast alerts</h3>
+      <p class="hint">Short ASCII alerts for critical and high zones, drafted for satellite broadcast to NavIC messaging receivers. They still reach people when cellular / GPRS networks are down.</p>
+      <ul id="navic-alerts" class="alerts"></ul>
+    </section>
+
+    <section class="card" id="analysis-tools" aria-labelledby="details-heading">
+      <h2 id="details-heading" class="visually-hidden">Analysis details</h2>
+      <div class="tabs" role="tablist" aria-label="Analysis details">
+        <button role="tab" type="button" id="tab-agents" aria-controls="panel-agents" aria-selected="true">Agent reasoning</button>
+        <button role="tab" type="button" id="tab-detections" aria-controls="panel-detections" aria-selected="false" tabindex="-1">Detections</button>
+        <button role="tab" type="button" id="tab-damage" aria-controls="panel-damage" aria-selected="false" tabindex="-1">Damage</button>
+        <button role="tab" type="button" id="tab-accuracy" aria-controls="panel-accuracy" aria-selected="false" tabindex="-1">Georeferencing accuracy</button>
+        <button role="tab" type="button" id="tab-replay" aria-controls="panel-replay" aria-selected="false" tabindex="-1">Annotated mission replay</button>
+        <button role="tab" type="button" id="tab-video" aria-controls="panel-video" aria-selected="false" tabindex="-1">Onboard video analytics</button>
+      </div>
+
+      <div role="tabpanel" id="panel-agents" aria-labelledby="tab-agents" tabindex="0">
+        <h3>Agent pipeline</h3>
+        <ol id="agents" class="agents"></ol>
+        <h3>Reasoning trace</h3>
+        <ol id="trace" class="trace"></ol>
+      </div>
+
+      <div role="tabpanel" id="panel-detections" aria-labelledby="tab-detections" tabindex="0" hidden>
+        <div class="toolbar">
+          <label for="class-filter">Filter by class</label>
+          <select id="class-filter">
+            <option value="">All classes</option>
+            <option value="person">Person</option>
+            <option value="vehicle">Vehicle</option>
+            <option value="building">Building</option>
+            <option value="boat">Boat</option>
+          </select>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-secondary" id="export-geojson">Export GeoJSON</button>
+          <button type="button" class="btn btn-secondary" id="export-csv">Export CSV</button>
+        </div>
+        <p class="hint" id="detections-summary"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="det-caption">
+          <table>
+            <caption id="det-caption">Fused, georeferenced objects (exports contain every per-frame detection record)</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Class</th><th scope="col">Status</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col">Water depth (m)</th><th scope="col">Confidence</th><th scope="col">Views</th><th scope="col">First seen (UTC)</th></tr></thead>
+            <tbody id="tracks-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-damage" aria-labelledby="tab-damage" tabindex="0" hidden>
+        <div id="damage" class="damage-grid"></div>
+      </div>
+
+      <div role="tabpanel" id="panel-accuracy" aria-labelledby="tab-accuracy" tabindex="0" hidden>
+        <div id="accuracy"></div>
+      </div>
+
+      <div role="tabpanel" id="panel-replay" aria-labelledby="tab-replay" tabindex="0" hidden>
+        <p class="hint">Frame-by-frame view of the onboard detections with the UAV position and camera footprint shown live on the situation map. Record it to generate an annotated video.</p>
+        <div class="replay">
+          <canvas id="replay-canvas" width="960" height="540" role="img" aria-label="Annotated UAV frame showing detection boxes"></canvas>
+          <div class="replay-controls">
+            <button type="button" class="btn btn-primary" id="replay-play" aria-pressed="false">Play</button>
+            <label for="replay-slider">Frame</label>
+            <input type="range" id="replay-slider" min="0" max="0" value="0" step="1">
+            <output id="replay-info" for="replay-slider">—</output>
+            <button type="button" class="btn btn-secondary" id="replay-record">Record annotated video</button>
+            <a id="replay-download" class="btn btn-link" hidden download="annotated-mission.webm">Download annotated video</a>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-video" aria-labelledby="tab-video" tabindex="0" hidden>
+        <p class="hint">Runs an object detector (COCO-SSD, TensorFlow.js) on the device — the same edge pattern as onboard UAV analytics. The video never leaves your browser. Enter the camera pose to georeference what it finds.</p>
+        <form id="video-form" class="video-form" novalidate>
+          <div class="field">
+            <label for="video-file">UAV video file</label>
+            <input type="file" id="video-file" accept="video/*" required>
+          </div>
+          <fieldset class="pose">
+            <legend>Camera pose (for georeferencing)</legend>
+            <div class="field field-wide">
+              <label for="navic-file">NavIC NMEA log (optional, $GIGGA)</label>
+              <input type="file" id="navic-file" accept=".nmea,.txt,.log,text/plain" aria-describedby="navic-help">
+              <span id="navic-help" class="hint">If given, each frame's position comes from the NavIC log (aligned to the first fix) and latitude / longitude below are ignored. GPS ($GP) sentences are rejected.</span>
+            </div>
+            <div class="field"><label for="pose-lat">Latitude</label><input id="pose-lat" type="number" step="any" min="-90" max="90" value="12.9791" required></div>
+            <div class="field"><label for="pose-lon">Longitude</label><input id="pose-lon" type="number" step="any" min="-180" max="180" value="80.2209" required></div>
+            <div class="field"><label for="pose-agl">Height above ground (m)</label><input id="pose-agl" type="number" step="any" min="5" max="1000" value="60" required></div>
+            <div class="field"><label for="pose-yaw">Heading (° from north)</label><input id="pose-yaw" type="number" step="any" min="0" max="360" value="0" required></div>
+            <div class="field"><label for="pose-pitch">Gimbal pitch (°, −90 = down)</label><input id="pose-pitch" type="number" step="any" min="-90" max="0" value="-90" required></div>
+            <div class="field"><label for="pose-hfov">Horizontal field of view (°)</label><input id="pose-hfov" type="number" step="any" min="10" max="150" value="70" required></div>
+          </fieldset>
+          <div class="toolbar">
+            <button type="submit" class="btn btn-primary" id="video-run">Detect objects</button>
+            <button type="button" class="btn btn-secondary" id="video-georef" disabled>Georeference &amp; assess</button>
+            <a id="video-download" class="btn btn-link" hidden download="annotated-video.webm">Download annotated video</a>
+          </div>
+          <p id="video-error" class="error" role="alert"></p>
+        </form>
+        <div class="video-stage">
+          <video id="video-src" muted playsinline class="visually-hidden-media" aria-hidden="true"></video>
+          <canvas id="video-canvas" width="960" height="540" role="img" aria-label="Annotated video output"></canvas>
+          <p id="video-progress" class="hint" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card settings-card" id="settings" aria-labelledby="settings-heading">
+      <div><p class="eyebrow">PREFERENCES</p><h2 id="settings-heading">Display settings</h2><p class="hint">Adjust the density of data tables in this dashboard.</p></div>
+      <label class="setting-toggle"><input type="checkbox" id="compact-mode"><span class="toggle-track" aria-hidden="true"></span><span>Compact table rows</span></label>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>KAAPPAAN</strong> · Intelligent Disaster Assessment &amp; Emergency Response. UAV positioning by NavIC (ISRO) only. Map: © OpenStreetMap contributors (ODbL), rendered with open-source Leaflet. Aligned with ISRO’s Disaster Management Support Programme. Demo data is synthetic.</p>
+  </footer>
+    </div>
+  </div>
+</body>
+</html>
